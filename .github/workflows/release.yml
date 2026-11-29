@@ -1,0 +1,27 @@
+name: Publish the current USB Internet Bridge release
+
+on:
+  push:
+    branches: [delivery]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: current-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'Igor-ello/usb-internet-bridge-downloads' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace the current release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_REPO: ${{ github.repository }}
+        run: bash .github/publish-current.sh
+      - name: Remove the temporary delivery branch
+        run: |
+          git push "--force-with-lease=refs/heads/delivery:$GITHUB_SHA" origin :refs/heads/delivery
